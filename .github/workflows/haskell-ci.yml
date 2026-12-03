@@ -45,6 +45,12 @@ on:
         type: string
         default: ''
 
+      bench-ghc-versions:
+        description: 'GHC versions to run the benchmarks on, on Linux (JSON string array)'
+        required: false
+        type: string
+        default: '[]'
+
       cache-version:
         description: 'Cache key version suffix'
         required: false
@@ -154,6 +160,10 @@ jobs:
 
       - name: Run tests
         run: cabal test all --enable-documentation
+
+      - name: Run benchmarks
+        if: contains(fromJSON(inputs.bench-ghc-versions), matrix.ghc)
+        run: cabal bench all --enable-documentation
 
   windows:
     if: inputs.test-windows
