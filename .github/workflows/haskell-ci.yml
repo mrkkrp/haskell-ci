@@ -90,9 +90,6 @@ jobs:
       - uses: mrkkrp/setup-tilia@v6
         if: inputs.run-tilia
 
-      - name: Update Cabal
-        run: cabal update
-
       - name: Format Cabal file of the main package
         run: cabal format
 
@@ -190,9 +187,6 @@ jobs:
         with:
           ghc-version: ${{ matrix.ghc }}
           cabal-version: ${{ inputs.cabal-version }}
-
-      - name: Update Cabal
-        run: cabal update
 
       - name: Freeze dependencies
         run: cabal freeze --enable-documentation
