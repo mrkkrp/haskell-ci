@@ -150,7 +150,7 @@ jobs:
 
       - name: Check formatting of Haskell files
         if: inputs.run-tilia
-        run: tilia check --must-not-decline
+        run: tilia check --check-ast --check-idempotence --must-not-decline
 
       - name: Create source distribution for main package
         run: cabal sdist
