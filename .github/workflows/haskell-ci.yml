@@ -115,22 +115,48 @@ jobs:
       - name: Check formatting of Cabal files
         run: git diff --exit-code --color=always
 
-      - name: Download cabal-check script
+      - name: Run cabal check
+        env:
+          GHC_VERSIONS: ${{ inputs.ghc-versions }}
+          ADDITIONAL_PACKAGES: ${{ inputs.additional-packages }}
         run: |
-          curl -sSL https://raw.githubusercontent.com/mrkkrp/haskell-ci/master/cabal-check.sh -o cabal-check.sh
-          chmod +x cabal-check.sh
-
-      - name: Run cabal check on main package
-        run: ./cabal-check.sh '${{ inputs.ghc-versions }}'
-
-      - name: Run cabal check on additional packages
-        if: inputs.additional-packages != ''
-        run: |
-          for pkg in ${{ inputs.additional-packages }}; do
+          shopt -s nullglob
+          expected=$(jq -r '.[]' <<<"$GHC_VERSIONS" | sort -V | xargs)
+          check() {
+            for cabal_file in *.cabal; do
+              tested_with=$(awk '
+                /^[Tt]ested-with:/ { found = 1; print; next }
+                found && /^[[:space:]]/ { print; next }
+                found { exit }
+              ' "$cabal_file")
+              actual=$(
+                grep -oiE 'ghc[[:space:]]*[=><!]+[[:space:]]*[0-9]+\.[0-9]+\.[0-9]+' <<<"$tested_with" |
+                  sed -E 's/^[Gg][Hh][Cc][[:space:]]*[=><!]+[[:space:]]*//' |
+                  sort -V | xargs
+              ) || true
+              if [ "$actual" != "$expected" ]; then
+                echo "The tested-with field of $cabal_file does not match the GHC versions of CI."
+                echo "  Expected: $expected"
+                echo "  Actual:   $actual"
+                echo "To fix this, use:"
+                echo "tested-with: $(sed 's/\([^ ]*\)/GHC==\1/g; s/ /, /g' <<<"$expected")"
+                return 1
+              fi
+            done
+            if output=$(cabal check --ignore=missing-upper-bounds --ignore=option-o2 2>&1); then
+              status=0
+            else
+              status=$?
+            fi
+            printf '%s\n' "$output"
+            if [ "$status" -ne 0 ] || grep -q '^Warning:' <<<"$output"; then
+              return 1
+            fi
+          }
+          for pkg in . $ADDITIONAL_PACKAGES; do
             if [ -d "$pkg" ]; then
-              pushd "$pkg"
-              ../cabal-check.sh '${{ inputs.ghc-versions }}'
-              popd
+              echo "Checking $pkg"
+              (cd "$pkg" && check)
             fi
           done
 
