@@ -50,6 +50,7 @@ constraints: my-package +dev # enable dev options for CI, such as -Wall -Werror
 | `system-dependencies` | System packages to install via apt-get (space-separated, Linux only) | `string` | `""` |
 | `pre-test-script` | Script to run before tests | `string` | `""` |
 | `bench-ghc-versions` | GHC versions to run the benchmarks on, Linux only (JSON array) | `string` | `[]` |
+| `timeout-minutes` | Minutes after which a job is cancelled | `number` | `60` |
 | `cache-version` | Cache key version suffix | `string` | `0` |
 
 None of these options is required.

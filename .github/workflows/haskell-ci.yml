@@ -51,6 +51,12 @@ on:
         type: string
         default: '[]'
 
+      timeout-minutes:
+        description: 'Minutes after which a job is cancelled'
+        required: false
+        type: number
+        default: 60
+
       cache-version:
         description: 'Cache key version suffix'
         required: false
@@ -60,6 +66,7 @@ on:
 jobs:
   linux:
     runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     strategy:
       fail-fast: false
       matrix:
@@ -189,6 +196,7 @@ jobs:
   windows:
     if: inputs.test-windows
     runs-on: windows-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     strategy:
       fail-fast: false
       matrix:
