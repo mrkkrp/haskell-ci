@@ -87,7 +87,7 @@ jobs:
           ghc-version: ${{ steps.newest.outputs.ghc }}
           cabal-version: ${{ inputs.cabal-version }}
 
-      - uses: mrkkrp/setup-tilia@v5
+      - uses: mrkkrp/setup-tilia@v6
         if: inputs.run-tilia
 
       - name: Update Cabal
