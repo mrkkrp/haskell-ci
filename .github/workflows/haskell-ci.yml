@@ -13,7 +13,7 @@ on:
         description: 'Cabal version to use'
         required: false
         type: string
-        default: '3.16'
+        default: '3.18'
 
       run-tilia:
         description: 'Run the Tilia formatting check'
