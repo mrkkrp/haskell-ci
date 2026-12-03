@@ -64,18 +64,20 @@ on:
         default: '0'
 
 jobs:
-  linux:
-    runs-on: ubuntu-latest
+  build:
+    name: ${{ startsWith(matrix.os, 'windows') && 'windows' || 'linux' }} (${{ matrix.ghc }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(inputs.test-windows && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
         ghc: ${{ fromJSON(inputs.ghc-versions) }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Install system dependencies
-        if: inputs.system-dependencies != ''
+        if: runner.os == 'Linux' && inputs.system-dependencies != ''
         run: |
           sudo apt-get update
           sudo apt-get install -y ${{ inputs.system-dependencies }}
@@ -87,7 +89,7 @@ jobs:
           cabal-version: ${{ inputs.cabal-version }}
 
       - uses: mrkkrp/setup-tilia@v5
-        if: inputs.run-tilia
+        if: runner.os == 'Linux' && inputs.run-tilia
 
       - name: Update Cabal
         run: cabal update
@@ -106,10 +108,11 @@ jobs:
             ${{ runner.os }}-${{ matrix.ghc }}-${{ inputs.cache-version }}-
 
       - name: Format Cabal file of the main package
+        if: runner.os == 'Linux'
         run: cabal format
 
       - name: Format Cabal files of the additional packages
-        if: inputs.additional-packages != ''
+        if: runner.os == 'Linux' && inputs.additional-packages != ''
         run: |
           for pkg in ${{ inputs.additional-packages }}; do
             pushd "$pkg"
@@ -118,9 +121,11 @@ jobs:
           done
 
       - name: Check formatting of Cabal files
+        if: runner.os == 'Linux'
         run: git diff --exit-code --color=always
 
       - name: Run cabal check
+        if: runner.os == 'Linux'
         env:
           GHC_VERSIONS: ${{ inputs.ghc-versions }}
           ADDITIONAL_PACKAGES: ${{ inputs.additional-packages }}
@@ -164,14 +169,15 @@ jobs:
           done
 
       - name: Check formatting of Haskell files
-        if: inputs.run-tilia
+        if: runner.os == 'Linux' && inputs.run-tilia
         run: tilia check --must-not-decline
 
       - name: Create source distribution for main package
+        if: runner.os == 'Linux'
         run: cabal sdist
 
       - name: Create source distribution for additional packages
-        if: inputs.additional-packages != ''
+        if: runner.os == 'Linux' && inputs.additional-packages != ''
         run: |
           for pkg in ${{ inputs.additional-packages }}; do
             pushd "$pkg"
@@ -183,51 +189,12 @@ jobs:
         run: cabal build all --enable-documentation
 
       - name: Run pre-test script
-        if: inputs.pre-test-script != ''
+        if: runner.os == 'Linux' && inputs.pre-test-script != ''
         run: ${{ inputs.pre-test-script }}
 
       - name: Run tests
         run: cabal test all --enable-documentation
 
       - name: Run benchmarks
-        if: contains(fromJSON(inputs.bench-ghc-versions), matrix.ghc)
+        if: runner.os == 'Linux' && contains(fromJSON(inputs.bench-ghc-versions), matrix.ghc)
         run: cabal bench all --enable-documentation
-
-  windows:
-    if: inputs.test-windows
-    runs-on: windows-latest
-    timeout-minutes: ${{ inputs.timeout-minutes }}
-    strategy:
-      fail-fast: false
-      matrix:
-        ghc: ${{ fromJSON(inputs.ghc-versions) }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: haskell-actions/setup@v2
-        id: setup-haskell-cabal
-        with:
-          ghc-version: ${{ matrix.ghc }}
-          cabal-version: ${{ inputs.cabal-version }}
-
-      - name: Update Cabal
-        run: cabal update
-
-      - name: Freeze dependencies
-        run: cabal freeze --enable-documentation
-
-      - name: Cache dependencies
-        uses: actions/cache@v6
-        with:
-          path: |
-            ${{ steps.setup-haskell-cabal.outputs.cabal-store }}
-            dist-newstyle
-          key: ${{ runner.os }}-${{ matrix.ghc }}-${{ inputs.cache-version }}-${{ hashFiles('cabal.project.freeze') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ matrix.ghc }}-${{ inputs.cache-version }}-
-
-      - name: Build project with documentation
-        run: cabal build all --enable-documentation
-
-      - name: Run tests
-        run: cabal test all --enable-documentation
