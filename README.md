@@ -57,24 +57,25 @@ None of these options is required.
 
 ## Workflow structure
 
-The workflow runs one job for every GHC version on Linux, named like
+The workflow runs a `lint` job once, on Linux with the newest GHC version,
+and in parallel one build job for every GHC version on Linux, named like
 `linux (9.14.1)`, and, with `test-windows`, one for every GHC version on
 Windows, named like `windows (9.14.1)`.
 
-Each job performs:
-1. Checkout code
-2. Set up GHC and Cabal
-3. Update and freeze dependencies
-4. Cache dependencies
-5. Check formatting of Cabal files (Linux only)
-6. Run cabal check (Linux only)
-7. Check formatting of Haskell files with [Tilia][tilia] (Linux only)
-8. Create source distributions (Linux only)
-9. Build all packages with documentation (`cabal build all --enable-documentation`)
-10. Run pre-test script (optional, Linux only)
-11. Run all tests (`cabal test all --enable-documentation`)
-12. Run all benchmarks (`cabal bench all --enable-documentation`) on the GHC
-    versions in `bench-ghc-versions` (Linux only)
+The `lint` job:
+1. Checks formatting of Cabal files
+2. Runs cabal check, including that `tested-with` lists `ghc-versions`
+3. Checks formatting of Haskell files with [Tilia][tilia]
+4. Creates source distributions
+
+Each build job:
+1. Sets up GHC and Cabal
+2. Updates, freezes, and caches dependencies
+3. Builds all packages with documentation (`cabal build all --enable-documentation`)
+4. Runs the pre-test script (optional, Linux only)
+5. Runs all tests (`cabal test all --enable-documentation`)
+6. Runs all benchmarks (`cabal bench all --enable-documentation`) on the GHC
+   versions in `bench-ghc-versions` (Linux only)
 
 ## License
 
