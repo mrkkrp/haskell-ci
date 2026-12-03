@@ -105,11 +105,9 @@ jobs:
         if: inputs.additional-packages != ''
         run: |
           for pkg in ${{ inputs.additional-packages }}; do
-            if [ -d "$pkg" ]; then
-              pushd "$pkg"
-              cabal format
-              popd
-            fi
+            pushd "$pkg"
+            cabal format
+            popd
           done
 
       - name: Check formatting of Cabal files
@@ -154,10 +152,8 @@ jobs:
             fi
           }
           for pkg in . $ADDITIONAL_PACKAGES; do
-            if [ -d "$pkg" ]; then
-              echo "Checking $pkg"
-              (cd "$pkg" && check)
-            fi
+            echo "Checking $pkg"
+            (cd "$pkg" && check)
           done
 
       - name: Check formatting of Haskell files
@@ -171,11 +167,9 @@ jobs:
         if: inputs.additional-packages != ''
         run: |
           for pkg in ${{ inputs.additional-packages }}; do
-            if [ -d "$pkg" ]; then
-              pushd "$pkg"
-              cabal sdist
-              popd
-            fi
+            pushd "$pkg"
+            cabal sdist
+            popd
           done
 
       - name: Build project with documentation
