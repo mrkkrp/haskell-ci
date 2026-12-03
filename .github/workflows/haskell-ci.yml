@@ -61,6 +61,7 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         ghc: ${{ fromJSON(inputs.ghc-versions) }}
     steps:
@@ -169,6 +170,7 @@ jobs:
     if: inputs.test-windows
     runs-on: windows-latest
     strategy:
+      fail-fast: false
       matrix:
         ghc: ${{ fromJSON(inputs.ghc-versions) }}
     steps:
