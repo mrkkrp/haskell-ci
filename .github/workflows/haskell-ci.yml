@@ -90,16 +90,16 @@ jobs:
       - uses: mrkkrp/setup-tilia@v6
         if: inputs.run-tilia
 
-      - name: Format Cabal file of the main package
-        run: cabal format
+      - uses: tfausak/cabal-gild-setup-action@v2
+        with:
+          version: 1.8.4.2
 
-      - name: Format Cabal files of the additional packages
-        if: inputs.additional-packages != ''
+      - name: Format Cabal files
+        env:
+          ADDITIONAL_PACKAGES: ${{ inputs.additional-packages }}
         run: |
-          for pkg in ${{ inputs.additional-packages }}; do
-            pushd "$pkg"
-            cabal format
-            popd
+          for pkg in . $ADDITIONAL_PACKAGES; do
+            cabal-gild "$pkg"/*.cabal
           done
 
       - name: Check formatting of Cabal files

@@ -63,7 +63,7 @@ and in parallel one build job for every GHC version on Linux, named like
 Windows, named like `windows (9.14.1)`.
 
 The `lint` job:
-1. Checks formatting of Cabal files
+1. Checks formatting of Cabal files with [Gild][gild]
 2. Runs cabal check, including that `tested-with` lists `ghc-versions`
 3. Checks formatting of Haskell files with [Tilia][tilia]
 4. Creates source distributions
@@ -86,4 +86,5 @@ MIT
 Issues and pull requests are welcome! Please test changes with the example
 workflows.
 
+[gild]: https://github.com/tfausak/cabal-gild
 [tilia]: https://github.com/mrkkrp/tilia
