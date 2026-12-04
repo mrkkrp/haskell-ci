@@ -7,7 +7,7 @@ on:
         description: 'GHC versions to test (JSON string array)'
         required: false
         type: string
-        default: '["9.10.3", "9.12.4", "9.14.1"]'
+        default: '["9.10.3", "9.12.4", "9.14.2"]'
 
       cabal-version:
         description: 'Cabal version to use'

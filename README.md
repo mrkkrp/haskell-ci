@@ -42,7 +42,7 @@ constraints: my-package +dev # enable dev options for CI, such as -Wall -Werror
 
 | Input | Description | Type | Default |
 |-------|-------------|------|---------|
-| `ghc-versions` | GHC versions to test (JSON array) | `string` | `["9.10.3", "9.12.4", "9.14.1"]` |
+| `ghc-versions` | GHC versions to test (JSON array) | `string` | three latest major releases |
 | `cabal-version` | Cabal version | `string` | a recent release |
 | `run-tilia` | Run the Tilia formatting check | `boolean` | `true` |
 | `additional-packages` | Space-separated list of additional packages in subdirectories (e.g., test packages). These packages will have formatting checks, cabal check, and sdist creation applied to them in addition to the main package. | `string` | `""` |
