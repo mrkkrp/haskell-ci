@@ -27,12 +27,6 @@ on:
         type: boolean
         default: false
 
-      additional-packages:
-        description: 'Subdirectories containing additional .cabal packages for formatting, checking, and sdist (space-separated)'
-        required: false
-        type: string
-        default: ''
-
       system-dependencies:
         description: 'System packages to install via apt-get (space-separated)'
         required: false
@@ -98,12 +92,7 @@ jobs:
           version: 1.8.4.2
 
       - name: Format Cabal files
-        env:
-          ADDITIONAL_PACKAGES: ${{ inputs.additional-packages }}
-        run: |
-          for pkg in . $ADDITIONAL_PACKAGES; do
-            cabal-gild "$pkg"/*.cabal
-          done
+        run: cabal-gild ./*.cabal
 
       - name: Check formatting of Cabal files
         run: git diff --exit-code --color=always
@@ -112,60 +101,44 @@ jobs:
         env:
           GHC_VERSIONS: ${{ inputs.ghc-versions }}
           EXTRA_GHC_VERSIONS: ${{ inputs.extra-ghc-versions }}
-          ADDITIONAL_PACKAGES: ${{ inputs.additional-packages }}
         run: |
           shopt -s nullglob
           expected=$(jq -r '.[]' <<<"$GHC_VERSIONS $EXTRA_GHC_VERSIONS" | sort -V | xargs)
-          check() {
-            for cabal_file in *.cabal; do
-              tested_with=$(awk '
-                /^[Tt]ested-with:/ { found = 1; print; next }
-                found && /^[[:space:]]/ { print; next }
-                found { exit }
-              ' "$cabal_file")
-              actual=$(
-                grep -oiE 'ghc[[:space:]]*[=><!]+[[:space:]]*[0-9]+\.[0-9]+\.[0-9]+' <<<"$tested_with" |
-                  sed -E 's/^[Gg][Hh][Cc][[:space:]]*[=><!]+[[:space:]]*//' |
-                  sort -V | xargs
-              ) || true
-              if [ "$actual" != "$expected" ]; then
-                echo "The tested-with field of $cabal_file does not match the GHC versions of CI."
-                echo "  Expected: $expected"
-                echo "  Actual:   $actual"
-                echo "To fix this, use:"
-                echo "tested-with: $(sed 's/\([^ ]*\)/GHC==\1/g; s/ /, /g' <<<"$expected")"
-                return 1
-              fi
-            done
-            if output=$(cabal check --ignore=missing-upper-bounds --ignore=option-o2 2>&1); then
-              status=0
-            else
-              status=$?
+          for cabal_file in *.cabal; do
+            tested_with=$(awk '
+              /^[Tt]ested-with:/ { found = 1; print; next }
+              found && /^[[:space:]]/ { print; next }
+              found { exit }
+            ' "$cabal_file")
+            actual=$(
+              grep -oiE 'ghc[[:space:]]*[=><!]+[[:space:]]*[0-9]+\.[0-9]+\.[0-9]+' <<<"$tested_with" |
+                sed -E 's/^[Gg][Hh][Cc][[:space:]]*[=><!]+[[:space:]]*//' |
+                sort -V | xargs
+            ) || true
+            if [ "$actual" != "$expected" ]; then
+              echo "The tested-with field of $cabal_file does not match the GHC versions of CI."
+              echo "  Expected: $expected"
+              echo "  Actual:   $actual"
+              echo "To fix this, use:"
+              echo "tested-with: $(sed 's/\([^ ]*\)/GHC==\1/g; s/ /, /g' <<<"$expected")"
+              exit 1
             fi
-            printf '%s\n' "$output"
-            if [ "$status" -ne 0 ] || grep -q '^Warning:' <<<"$output"; then
-              return 1
-            fi
-          }
-          for pkg in . $ADDITIONAL_PACKAGES; do
-            echo "Checking $pkg"
-            (cd "$pkg" && check)
           done
+          if output=$(cabal check --ignore=missing-upper-bounds --ignore=option-o2 2>&1); then
+            status=0
+          else
+            status=$?
+          fi
+          printf '%s\n' "$output"
+          if [ "$status" -ne 0 ] || grep -q '^Warning:' <<<"$output"; then
+            exit 1
+          fi
 
       - name: Check formatting of Haskell files
         run: tilia check --check-ast --check-idempotence --must-not-decline
 
-      - name: Create source distribution for main package
+      - name: Create source distribution
         run: cabal sdist
-
-      - name: Create source distribution for additional packages
-        if: inputs.additional-packages != ''
-        run: |
-          for pkg in ${{ inputs.additional-packages }}; do
-            pushd "$pkg"
-            cabal sdist
-            popd
-          done
 
   build:
     name: ${{ startsWith(matrix.os, 'windows') && 'windows' || 'linux' }} (${{ matrix.ghc }})
