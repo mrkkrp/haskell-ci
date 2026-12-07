@@ -49,7 +49,7 @@ constraints: my-package +dev # enable dev options for CI, such as -Wall -Werror
 | `test-windows` | Enable Windows testing | `boolean` | `false` |
 | `system-dependencies` | System packages to install via apt-get (space-separated, Linux only) | `string` | `""` |
 | `pre-test-script` | Script to run before tests | `string` | `""` |
-| `bench-ghc-versions` | GHC versions to run the benchmarks on, Linux only (JSON array) | `string` | `[]` |
+| `run-benchmarks` | Run the benchmarks with the last GHC version in `ghc-versions`, Linux only | `boolean` | `false` |
 | `timeout-minutes` | Minutes after which a job is cancelled | `number` | `60` |
 | `cache-version` | Cache key version suffix | `string` | `0` |
 
@@ -74,8 +74,9 @@ Each build job:
 3. Builds all packages with documentation (`cabal build all --enable-documentation`)
 4. Runs the pre-test script (optional, Linux only)
 5. Runs all tests (`cabal test all --enable-documentation`)
-6. Runs all benchmarks (`cabal bench all --enable-documentation`) on the GHC
-   versions in `bench-ghc-versions` (Linux only)
+6. Runs all benchmarks (`cabal bench all --enable-documentation`) with the
+   last GHC version in `ghc-versions` if `run-benchmarks` is set (Linux
+   only)
 
 ## License
 
