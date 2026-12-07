@@ -9,6 +9,12 @@ on:
         type: string
         default: '["9.10.3", "9.12.4", "9.14.2"]'
 
+      extra-ghc-versions:
+        description: 'GHC versions to test in addition to ghc-versions (JSON string array)'
+        required: false
+        type: string
+        default: '[]'
+
       cabal-version:
         description: 'Cabal version to use'
         required: false
@@ -112,10 +118,11 @@ jobs:
       - name: Run cabal check
         env:
           GHC_VERSIONS: ${{ inputs.ghc-versions }}
+          EXTRA_GHC_VERSIONS: ${{ inputs.extra-ghc-versions }}
           ADDITIONAL_PACKAGES: ${{ inputs.additional-packages }}
         run: |
           shopt -s nullglob
-          expected=$(jq -r '.[]' <<<"$GHC_VERSIONS" | sort -V | xargs)
+          expected=$(jq -r '.[]' <<<"$GHC_VERSIONS $EXTRA_GHC_VERSIONS" | sort -V | xargs)
           check() {
             for cabal_file in *.cabal; do
               tested_with=$(awk '
@@ -176,7 +183,7 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(inputs.test-windows && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
-        ghc: ${{ fromJSON(inputs.ghc-versions) }}
+        ghc: ${{ fromJSON(format('[{0}, {1}]', inputs.extra-ghc-versions, inputs.ghc-versions)).*.* }}
     steps:
       - uses: actions/checkout@v7
 
