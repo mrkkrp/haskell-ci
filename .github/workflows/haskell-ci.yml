@@ -45,11 +45,11 @@ on:
         type: string
         default: ''
 
-      bench-ghc-versions:
-        description: 'GHC versions to run the benchmarks on, on Linux (JSON string array)'
+      run-benchmarks:
+        description: 'Run the benchmarks on Linux with the last GHC version in ghc-versions'
         required: false
-        type: string
-        default: '[]'
+        type: boolean
+        default: false
 
       timeout-minutes:
         description: 'Minutes after which a job is cancelled'
@@ -216,5 +216,8 @@ jobs:
         run: cabal test all --enable-documentation
 
       - name: Run benchmarks
-        if: runner.os == 'Linux' && contains(fromJSON(inputs.bench-ghc-versions), matrix.ghc)
+        if: >-
+          runner.os == 'Linux' && inputs.run-benchmarks &&
+          endsWith(format(',{0}', join(fromJSON(inputs.ghc-versions), ',')),
+            format(',{0}', matrix.ghc))
         run: cabal bench all --enable-documentation
