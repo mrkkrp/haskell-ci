@@ -15,8 +15,8 @@ jobs:
   ci:
     uses: mrkkrp/haskell-ci/.github/workflows/haskell-ci.yml@master
     with:
-      # Custom GHC versions
-      ghc-versions: '["9.8.2", "9.10.1"]'
+      # Also test with older GHC versions
+      extra-ghc-versions: '["9.6.7", "9.8.4"]'
       # Custom Cabal version
       cabal-version: '3.14'
       # Disable the formatting check

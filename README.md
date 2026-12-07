@@ -43,6 +43,7 @@ constraints: my-package +dev # enable dev options for CI, such as -Wall -Werror
 | Input | Description | Type | Default |
 |-------|-------------|------|---------|
 | `ghc-versions` | GHC versions to test (JSON array) | `string` | three latest major releases |
+| `extra-ghc-versions` | GHC versions to test in addition to `ghc-versions` (JSON array) | `string` | `[]` |
 | `cabal-version` | Cabal version | `string` | a recent release |
 | `run-tilia` | Run the Tilia formatting check | `boolean` | `true` |
 | `additional-packages` | Space-separated list of additional packages in subdirectories (e.g., test packages). These packages will have formatting checks, cabal check, and sdist creation applied to them in addition to the main package. | `string` | `""` |
@@ -64,7 +65,8 @@ Windows, named like `windows (9.14.1)`.
 
 The `lint` job:
 1. Checks formatting of Cabal files with [Gild][gild]
-2. Runs cabal check, including that `tested-with` lists `ghc-versions`
+2. Runs cabal check, including that `tested-with` lists `ghc-versions` and
+   `extra-ghc-versions`
 3. Checks formatting of Haskell files with [Tilia][tilia]
 4. Creates source distributions
 
