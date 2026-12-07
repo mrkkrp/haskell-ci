@@ -21,12 +21,6 @@ on:
         type: string
         default: '3.18'
 
-      run-tilia:
-        description: 'Run the Tilia formatting check'
-        required: false
-        type: boolean
-        default: true
-
       test-windows:
         description: 'Also test on Windows'
         required: false
@@ -98,7 +92,6 @@ jobs:
           cabal-version: ${{ inputs.cabal-version }}
 
       - uses: mrkkrp/setup-tilia@v6
-        if: inputs.run-tilia
 
       - uses: tfausak/cabal-gild-setup-action@v2
         with:
@@ -160,7 +153,6 @@ jobs:
           done
 
       - name: Check formatting of Haskell files
-        if: inputs.run-tilia
         run: tilia check --check-ast --check-idempotence --must-not-decline
 
       - name: Create source distribution for main package
